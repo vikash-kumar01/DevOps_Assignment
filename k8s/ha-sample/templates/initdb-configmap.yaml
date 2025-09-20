@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-initdb
+  namespace: {{ .Release.Namespace }}
+data:
+  # SQL script to initialize the PostgreSQL database with a table and seed data
+  init.sql: |
+    CREATE TABLE IF NOT EXISTS messages (
+      id SERIAL PRIMARY KEY,
+      text VARCHAR(255) NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    INSERT INTO messages (text) VALUES
+      ('Hello from HA App!'),
+      ('This is seeded data'),
+      ('Postgres + Kind + Helm working 🚀');
+

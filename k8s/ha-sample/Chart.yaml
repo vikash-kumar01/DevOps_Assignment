@@ -1,0 +1,13 @@
+apiVersion: v2
+name: ha-sample
+description: A Helm chart for HA sample app with PostgreSQL
+type: application
+version: 0.1.0
+appVersion: "v1"
+
+dependencies:
+  - name: postgresql
+    version: 15.2.5
+    repository: https://charts.bitnami.com/bitnami
+    condition: postgresql.enabled
+

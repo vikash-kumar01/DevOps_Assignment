@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-initdb
+  namespace: {{ .Release.Namespace }}
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: initdb
+          image: postgres:15
+          # Runs the SQL initialization script using psql
+          command: ["sh", "-c", "psql -h {{ .Release.Name }}-postgres -U postgres -d ha_db -f /init/init.sql"]
+          env:
+            # Passes the database password to psql
+            - name: PGPASSWORD
+              value: {{ .Values.postgresql.auth.password }}
+          volumeMounts:
+            # Mounts the init.sql from the ConfigMap
+            - name: init-sql
+              mountPath: /init
+      volumes:
+        - name: init-sql
+          configMap:
+            name: {{ .Release.Name }}-initdb
+
